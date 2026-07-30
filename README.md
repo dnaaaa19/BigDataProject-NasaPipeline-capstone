@@ -28,6 +28,8 @@ truncate-and-load ingestion pipeline.
   NASA response before it reaches the warehouse.
 - **`refresh_apod_daily`** — a schedule that runs the pipeline once a day.
 
+<img width="940" height="179" alt="image" src="https://github.com/user-attachments/assets/4fbf17d6-1d63-4b16-8456-1d33e2b57665" />
+
 ```
 raw_apod  ---->  apod_history_table
    |
@@ -108,6 +110,8 @@ cd pipeline_apod
 pip install -r requirements.txt
 pytest
 ```
+<img width="940" height="157" alt="image" src="https://github.com/user-attachments/assets/f98196d0-64de-450e-b374-40f884c2e5df" />
+
 
 ## Project layout
 
