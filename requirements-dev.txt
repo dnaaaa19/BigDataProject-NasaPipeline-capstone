@@ -1,0 +1,4 @@
+# Combined dependencies for running the workspace locally with
+# `dagster dev -w workspace.local.yaml`, without Docker.
+-r requirements.txt
+-r pipeline_apod/requirements.txt

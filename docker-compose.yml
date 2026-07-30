@@ -1,0 +1,83 @@
+services:
+  dagster_postgresql:
+    image: postgres:15
+    container_name: dagster_postgresql
+    environment:
+      POSTGRES_USER: postgres_user
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: postgres_db
+    networks:
+      - dagster_network
+    volumes:
+      - dagster_postgres_data:/var/lib/postgresql/data
+
+  warehouse_postgresql:
+    image: postgres:15
+    container_name: warehouse_postgresql
+    environment:
+      POSTGRES_USER: warehouse_user
+      POSTGRES_PASSWORD: warehouse_password
+      POSTGRES_DB: warehouse
+    ports:
+      - "5433:5432"
+    networks:
+      - dagster_network
+    volumes:
+      - warehouse_postgres_data:/var/lib/postgresql/data
+
+  pipeline_apod:
+    build: ./pipeline_apod
+    container_name: pipeline_apod
+    environment:
+      WAREHOUSE_HOST: warehouse_postgresql
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_USER: warehouse_user
+      WAREHOUSE_PASSWORD: warehouse_password
+      WAREHOUSE_DB: warehouse
+      DAGSTER_POSTGRES_USER: postgres_user
+      DAGSTER_POSTGRES_PASSWORD: postgres_password
+      DAGSTER_POSTGRES_DB: postgres_db
+      # NASA_API_KEY: <your free key from https://api.nasa.gov> — optional,
+      # falls back to the shared DEMO_KEY (30 req/hr, 50/day per IP)
+    networks:
+      - dagster_network
+    depends_on:
+      - warehouse_postgresql
+
+  dagster_webserver:
+    build: .
+    container_name: dagster_webserver
+    command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000"]
+    ports:
+      - "3000:3000"
+    environment:
+      DAGSTER_POSTGRES_USER: postgres_user
+      DAGSTER_POSTGRES_PASSWORD: postgres_password
+      DAGSTER_POSTGRES_DB: postgres_db
+    networks:
+      - dagster_network
+    depends_on:
+      - dagster_postgresql
+      - pipeline_apod
+
+  dagster_daemon:
+    build: .
+    container_name: dagster_daemon
+    command: ["dagster-daemon", "run"]
+    environment:
+      DAGSTER_POSTGRES_USER: postgres_user
+      DAGSTER_POSTGRES_PASSWORD: postgres_password
+      DAGSTER_POSTGRES_DB: postgres_db
+    networks:
+      - dagster_network
+    depends_on:
+      - dagster_postgresql
+      - pipeline_apod
+
+networks:
+  dagster_network:
+    driver: bridge
+
+volumes:
+  dagster_postgres_data:
+  warehouse_postgres_data:

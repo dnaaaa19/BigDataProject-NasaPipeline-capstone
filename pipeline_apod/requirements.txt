@@ -1,0 +1,7 @@
+dagster
+dagster-postgres
+requests
+pandas
+SQLAlchemy
+psycopg2-binary
+pytest
